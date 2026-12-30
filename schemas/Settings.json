@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "Command": {
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "items": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Argv",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "argv",
+        "timeout_seconds"
+      ],
+      "title": "Command",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "root": {
+      "default": "/var/lib/agentduo",
+      "title": "Root",
+      "type": "string"
+    },
+    "socket": {
+      "default": "/run/agentduo/admin",
+      "title": "Socket",
+      "type": "string"
+    },
+    "port": {
+      "default": 6387,
+      "title": "Port",
+      "type": "integer"
+    },
+    "roles": {
+      "additionalProperties": {
+        "enum": [
+          "codex",
+          "claude"
+        ],
+        "type": "string"
+      },
+      "default": {
+        "builder": "codex",
+        "reviewer": "claude"
+      },
+      "propertyNames": {
+        "enum": [
+          "builder",
+          "reviewer"
+        ]
+      },
+      "title": "Roles",
+      "type": "object"
+    },
+    "paths": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {
+        "codex": "/opt/agentduo/bin/codex",
+        "claude": "/opt/agentduo/bin/claude"
+      },
+      "title": "Paths",
+      "type": "object"
+    },
+    "models": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "default": {
+        "codex": null,
+        "claude": null
+      },
+      "title": "Models",
+      "type": "object"
+    },
+    "max_active_tasks": {
+      "const": 1,
+      "default": 1,
+      "title": "Max Active Tasks",
+      "type": "integer"
+    },
+    "max_correction_rounds": {
+      "default": 3,
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Max Correction Rounds",
+      "type": "integer"
+    },
+    "max_transport_retries": {
+      "default": 2,
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Max Transport Retries",
+      "type": "integer"
+    },
+    "step_timeout_seconds": {
+      "default": 900,
+      "exclusiveMinimum": 0,
+      "title": "Step Timeout Seconds",
+      "type": "integer"
+    },
+    "task_timeout_seconds": {
+      "default": 3600,
+      "exclusiveMinimum": 0,
+      "title": "Task Timeout Seconds",
+      "type": "integer"
+    },
+    "heartbeat_interval_seconds": {
+      "default": 10,
+      "exclusiveMinimum": 0,
+      "title": "Heartbeat Interval Seconds",
+      "type": "integer"
+    },
+    "lease_timeout_seconds": {
+      "default": 60,
+      "title": "Lease Timeout Seconds",
+      "type": "integer"
+    },
+    "task_soft_limit_usd": {
+      "default": 5.0,
+      "exclusiveMinimum": 0,
+      "title": "Task Soft Limit Usd",
+      "type": "number"
+    },
+    "require_known_cost_for_usd_limit": {
+      "default": false,
+      "title": "Require Known Cost For Usd Limit",
+      "type": "boolean"
+    },
+    "claude_turns": {
+      "default": 12,
+      "exclusiveMinimum": 0,
+      "title": "Claude Turns",
+      "type": "integer"
+    },
+    "retention_days": {
+      "default": 14,
+      "minimum": 1,
+      "title": "Retention Days",
+      "type": "integer"
+    },
+    "min_free_mb": {
+      "default": 512,
+      "minimum": 32,
+      "title": "Min Free Mb",
+      "type": "integer"
+    },
+    "memory_mb": {
+      "default": 768,
+      "maximum": 1024,
+      "minimum": 128,
+      "title": "Memory Mb",
+      "type": "integer"
+    },
+    "processes": {
+      "default": 40,
+      "maximum": 48,
+      "minimum": 8,
+      "title": "Processes",
+      "type": "integer"
+    },
+    "commands": {
+      "default": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-P",
+            "-m",
+            "unittest",
+            "discover"
+          ],
+          "timeout_seconds": 120
+        }
+      ],
+      "items": {
+        "$ref": "#/$defs/Command"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Commands",
+      "type": "array"
+    },
+    "protected_tests": {
+      "default": [
+        "test*.py",
+        "*_test.py",
+        "conftest.py",
+        "tests/*",
+        "*/tests/*"
+      ],
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "title": "Protected Tests",
+      "type": "array"
+    }
+  },
+  "title": "Settings",
+  "type": "object"
+}

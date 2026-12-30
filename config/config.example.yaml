@@ -1,0 +1,40 @@
+root: /var/lib/agentduo
+socket: /run/agentduo/admin
+port: 6387
+roles:
+  builder: codex
+  reviewer: claude
+paths:
+  codex: /opt/agentduo/bin/codex
+  claude: /opt/agentduo/bin/claude
+models:
+  codex: null
+  claude: null
+max_active_tasks: 1
+max_correction_rounds: 3
+max_transport_retries: 2
+step_timeout_seconds: 900
+task_timeout_seconds: 3600
+heartbeat_interval_seconds: 10
+lease_timeout_seconds: 60
+task_soft_limit_usd: 5.0
+require_known_cost_for_usd_limit: false
+claude_turns: 12
+retention_days: 14
+min_free_mb: 512
+memory_mb: 768
+processes: 40
+commands:
+- argv:
+  - /usr/bin/python3
+  - -P
+  - -m
+  - unittest
+  - discover
+  timeout_seconds: 120
+protected_tests:
+- test*.py
+- '*_test.py'
+- conftest.py
+- tests/*
+- '*/tests/*'

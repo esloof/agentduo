@@ -1,0 +1,25 @@
+name: agentduo
+services:
+  redis:
+    image: redis:7.4-bookworm
+    command: ["redis-server", "/etc/redis.conf"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6387:6379"
+    volumes:
+      - data:/data
+      - ./config/redis.conf:/etc/redis.conf:ro
+      - /etc/agentduo/users.acl:/run/users.acl:ro
+    mem_limit: 384m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping 2>&1 | grep -q NOAUTH"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "3"}
+volumes:
+  data: {}

@@ -1,0 +1,6 @@
+title: Optellen
+instruction: Implementeer add(a, b) in add.py.
+acceptance_criteria:
+  - De som klopt.
+  - De functie heeft een docstring.
+profile: python

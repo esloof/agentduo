@@ -1,0 +1,281 @@
+{
+  "$defs": {
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "size": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "size",
+        "sha256"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "Cancel": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "operator",
+            "deadline",
+            "lease"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Cancel",
+      "type": "object"
+    },
+    "Failure": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "temporary",
+            "login",
+            "uncertain",
+            "invalid",
+            "infrastructure",
+            "timeout",
+            "cancelled"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "Failure",
+      "type": "object"
+    },
+    "Heartbeat": {
+      "additionalProperties": false,
+      "properties": {
+        "progress": {
+          "minimum": 0,
+          "title": "Progress",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "progress"
+      ],
+      "title": "Heartbeat",
+      "type": "object"
+    },
+    "Request": {
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/Artifact"
+        }
+      },
+      "required": [
+        "context"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/Artifact"
+        }
+      },
+      "required": [
+        "report"
+      ],
+      "title": "Result",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "task_id": {
+      "format": "uuid",
+      "title": "Task Id",
+      "type": "string"
+    },
+    "step_id": {
+      "format": "uuid",
+      "title": "Step Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "build.requested",
+        "review.requested",
+        "validation.requested",
+        "build.result",
+        "review.result",
+        "validation.result",
+        "failure",
+        "heartbeat",
+        "cancellation"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "sender": {
+      "enum": [
+        "coordinator",
+        "builder",
+        "reviewer",
+        "validator"
+      ],
+      "title": "Sender",
+      "type": "string"
+    },
+    "recipient": {
+      "enum": [
+        "coordinator",
+        "builder",
+        "reviewer",
+        "validator"
+      ],
+      "title": "Recipient",
+      "type": "string"
+    },
+    "round": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Round",
+      "type": "integer"
+    },
+    "delivery_attempt": {
+      "minimum": 1,
+      "title": "Delivery Attempt",
+      "type": "integer"
+    },
+    "fencing_token": {
+      "exclusiveMinimum": 0,
+      "title": "Fencing Token",
+      "type": "integer"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "deadline_at": {
+      "format": "date-time",
+      "title": "Deadline At",
+      "type": "string"
+    },
+    "correlation_id": {
+      "format": "uuid",
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Causation Id"
+    },
+    "base_commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Base Commit",
+      "type": "string"
+    },
+    "candidate_commit": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Candidate Commit"
+    },
+    "payload": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Request"
+        },
+        {
+          "$ref": "#/$defs/Result"
+        },
+        {
+          "$ref": "#/$defs/Failure"
+        },
+        {
+          "$ref": "#/$defs/Heartbeat"
+        },
+        {
+          "$ref": "#/$defs/Cancel"
+        }
+      ],
+      "title": "Payload"
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "task_id",
+    "step_id",
+    "attempt_id",
+    "kind",
+    "sender",
+    "recipient",
+    "round",
+    "delivery_attempt",
+    "fencing_token",
+    "created_at",
+    "deadline_at",
+    "correlation_id",
+    "causation_id",
+    "base_commit",
+    "candidate_commit",
+    "payload"
+  ],
+  "title": "Event",
+  "type": "object"
+}

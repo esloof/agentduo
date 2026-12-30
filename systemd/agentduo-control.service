@@ -1,0 +1,32 @@
+[Unit]
+Description=AgentDuo control
+After=network.target docker.service
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+User=agentduo-control
+Group=agentduo-control
+SupplementaryGroups=agentduo-share-builder agentduo-share-reviewer agentduo-share-validator agentduo-admin
+ExecStart=/opt/agentduo/venv/bin/agentduo run coordinator
+WorkingDirectory=/var/lib/agentduo/control
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+InaccessiblePaths=-/run/docker.sock
+ReadWritePaths=/var/lib/agentduo/control /run/agentduo /var/lib/agentduo/exchange
+KillMode=control-group
+TimeoutStopSec=10
+MemoryMax=640M
+TasksMax=128
+CPUQuota=200%
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=40
+
+[Install]
+WantedBy=multi-user.target

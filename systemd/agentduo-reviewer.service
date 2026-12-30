@@ -1,0 +1,32 @@
+[Unit]
+Description=AgentDuo reviewer
+After=network.target docker.service
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+User=agentduo-reviewer
+Group=agentduo-reviewer
+
+ExecStart=/opt/agentduo/venv/bin/agentduo run reviewer
+WorkingDirectory=/var/lib/agentduo/reviewer
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+InaccessiblePaths=-/run/docker.sock
+ReadWritePaths=/var/lib/agentduo/reviewer /var/lib/agentduo/exchange/reviewer/out /var/lib/agentduo/auth/reviewer
+KillMode=control-group
+TimeoutStopSec=10
+MemoryMax=1536M
+TasksMax=128
+CPUQuota=200%
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=40
+
+[Install]
+WantedBy=multi-user.target

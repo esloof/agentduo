@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Title",
+      "type": "string"
+    },
+    "instruction": {
+      "maxLength": 4096,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Instruction",
+      "type": "string"
+    },
+    "acceptance_criteria": {
+      "items": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "profile": {
+      "const": "python",
+      "title": "Profile",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "instruction",
+    "acceptance_criteria",
+    "profile"
+  ],
+  "title": "Task",
+  "type": "object"
+}

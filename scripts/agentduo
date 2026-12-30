@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export PYTHONPATH="$base/src"
+exec "$base/.venv/bin/python" -m agentduo.cli "$@"

@@ -1,0 +1,32 @@
+[Unit]
+Description=AgentDuo builder
+After=network.target docker.service
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+User=agentduo-builder
+Group=agentduo-builder
+
+ExecStart=/opt/agentduo/venv/bin/agentduo run builder
+WorkingDirectory=/var/lib/agentduo/builder
+UMask=0007
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+InaccessiblePaths=-/run/docker.sock
+ReadWritePaths=/var/lib/agentduo/builder /var/lib/agentduo/exchange/builder/out /var/lib/agentduo/exchange/builder /var/lib/agentduo/auth/builder
+KillMode=control-group
+TimeoutStopSec=10
+MemoryMax=1536M
+TasksMax=128
+CPUQuota=200%
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=40
+
+[Install]
+WantedBy=multi-user.target

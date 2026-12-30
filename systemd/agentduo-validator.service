@@ -1,0 +1,32 @@
+[Unit]
+Description=AgentDuo validator
+After=network.target docker.service
+StartLimitIntervalSec=120
+StartLimitBurst=4
+
+[Service]
+User=agentduo-validator
+Group=agentduo-validator
+
+ExecStart=/opt/agentduo/venv/bin/agentduo run validator
+WorkingDirectory=/var/lib/agentduo/validator
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+InaccessiblePaths=-/run/docker.sock
+ReadWritePaths=/var/lib/agentduo/validator /var/lib/agentduo/exchange/validator/out
+KillMode=control-group
+TimeoutStopSec=10
+MemoryMax=1152M
+TasksMax=64
+CPUQuota=150%
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=40
+
+[Install]
+WantedBy=multi-user.target
