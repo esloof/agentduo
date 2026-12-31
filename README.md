@@ -1,14 +1,14 @@
-# AgentDuo op Raspberry Pi 5
+# AgentDuo on a Raspberry Pi 5
 
-> **In English:** AgentDuo lets one AI coding assistant build (Codex) and another review (Claude Code). A small program without any AI runs the tests in a sandbox in between, and a human decides what happens with the result. Nothing is pushed, merged or deployed automatically. This is a personal experiment on a Raspberry Pi 5, not a finished product: read [what has and hasn't been tested](docs/verification.md) first. The documentation is in Dutch.
+AgentDuo lets one AI coding assistant build (Codex) and another review (Claude Code). A small program without any AI runs the tests in a sandbox in between, and a human decides what happens with the result. Nothing is pushed, merged or deployed automatically. This is a personal experiment on a Raspberry Pi 5, not a finished product: read [what has and hasn't been tested](docs/verification.md) first.
 
-AgentDuo maakt één voorstel per taak op basis van een lokale Git-commit. Codex bouwt, de validator draait het vooraf geconfigureerde testprofiel en Claude reviewt. De modellen werken bij hun provider. Er is geen automatische push, merge of deployment.
+AgentDuo makes one proposal per task, based on a local Git commit. Codex builds, the validator runs the preconfigured test profile and Claude reviews. The models run at their providers.
 
-**Status op 30 december 2026** — De lokale mockdemo met echte Git, SQLite en geïsoleerde Python-unittests werkt op deze Pi. De Redis-configuratie en het installatiescript zijn in tijdelijke containers getest. De installatie draait sinds 30 december 2026 op deze Pi, inclusief beheersocket. Eén kleine liveproef met Codex als bouwer en Claude als reviewer is geslaagd. Lees voor ingebruikname [de controles](docs/verification.md), [de architectuur](docs/architecture.md) en [het rechtenmodel](docs/security.md).
+**Status on 30 December 2026** — The local mock demo with real Git, SQLite and isolated Python unit tests works on this Pi. The Redis configuration and the installation script were tested in temporary containers. The installation has been running on this Pi since 30 December 2026, including the admin socket. One small live test with Codex as builder and Claude as reviewer succeeded. Before you use it, read [the checks](docs/verification.md), [the architecture](docs/architecture.md) and [the permission model](docs/security.md).
 
-## Meteen uitvoeren
+## Try it right away
 
-De aanwezige projectomgeving heeft Pydantic en PyYAML uit de lokale uv-cache. Vanuit een gewone terminal op deze Pi werkt dit zonder installatie en zonder inloggen.
+The existing project environment has Pydantic and PyYAML from the local uv cache. From a normal terminal on this Pi, this works without installing anything and without logging in.
 
 ```bash
 cd ~/agentduo
@@ -17,13 +17,13 @@ scripts/agentduo demo --mock
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Doctor geeft exitcode 1 als bijvoorbeeld de Docker-daemon niet bereikbaar is. De demo kan dan nog zelfstandig draaien. Op een verse checkout maak je eerst een Python 3.11+ venv met `python3 -m venv .venv` en installeer je de afhankelijkheden met `.venv/bin/pip install -e .`. Het script `scripts/agentduo` gebruikt altijd de broncode in deze checkout.
+Doctor returns exit code 1 if, for example, the Docker daemon cannot be reached. The demo can still run on its own. On a fresh checkout, first create a Python 3.11+ venv with `python3 -m venv .venv` and install the dependencies with `.venv/bin/pip install -e .`. The script `scripts/agentduo` always uses the source code in this checkout.
 
-De demo maakt een privémap in /tmp en toont het pad. De fake-builder trekt eerst getallen af. De echte test faalt, daarna klopt de som. De reviewer vindt nog een ontbrekende docstring. De tweede correctie levert een groen testresultaat en goedkeuring op dezelfde commit. Controleer `original/`, `control/*/candidate.patch` en `control/*/report.json`. Verwijder later alleen de specifieke demo-directory. Een sandbox kan /tmp na afloop opruimen. De demo gebruikt één foregroundproces en een lokale bestandsbus. De liveversie gebruikt vier processen en Redis Streams.
+The demo creates a private directory in /tmp and shows its path. The fake builder first subtracts the numbers. The real test fails, and then the sum is correct. The reviewer still finds a missing docstring. The second correction gives a passing test result and approval on the same commit. Check `original/`, `control/*/candidate.patch` and `control/*/report.json`. Afterwards, delete only that specific demo directory. A sandbox may clean up /tmp when it ends. The demo uses one foreground process and a local file bus. The live version uses four processes and Redis Streams.
 
-## Installatie op Debian 13 ARM64
+## Installation on Debian 13 ARM64
 
-Onderstaande beheerhandelingen zijn voor de operator na goedkeuring. Gebruik een gekoelde Pi met 8 GB, lokale NVMe of SSD, recente Git, systemd, Python met venv en pip, util-linux, openssl, bubblewrap, Docker Engine met Compose en de twee officiële Linux ARM64-binaries. Controleer herkomst en versies voordat je bestanden als root installeert. Gebruik geen persoonlijke configuratie als serviceconfiguratie. Installeer Docker volgens de [Debian-handleiding](https://docs.docker.com/engine/install/debian/). De CLI's moeten zelfstandige ELF-bestanden zijn. Installeer vanuit de [Codex-releases](https://github.com/openai/codex/releases) en [Claude-setup](https://code.claude.com/docs/en/setup). De adapter controleert de versies in [verification.md](docs/verification.md).
+The administrative steps below are for the operator, after approval. Use a cooled Pi with 8 GB, local NVMe or SSD, a recent Git, systemd, Python with venv and pip, util-linux, openssl, bubblewrap, Docker Engine with Compose and the two official Linux ARM64 binaries. Check origin and versions before you install files as root. Do not use personal configuration as service configuration. Install Docker according to the [Debian guide](https://docs.docker.com/engine/install/debian/). The CLIs must be standalone ELF files. Install them from the [Codex releases](https://github.com/openai/codex/releases) and [Claude setup](https://code.claude.com/docs/en/setup). The adapter checks the versions listed in [verification.md](docs/verification.md).
 
 ```bash
 cd ~/agentduo
@@ -39,13 +39,13 @@ sudo scripts/install.sh --apply "$(command -v codex)" "$(command -v claude)" "$w
 sudo usermod -aG agentduo-admin "$USER"
 ```
 
-Het script weigert bestaande installatiepaden en accounts. Het maakt serviceaccounts, drie overdrachtsgroepen, een beheergroep, alleen lokaal gegenereerde Redis-sleutels, een venv, een tmpfiles-regel en vier units. Het start niets. Controleer bij onderbreking welke nieuwe paden al bestaan. Log opnieuw in voor groepslidmaatschap. Voer de installatie uit vanaf een vertrouwde, door jou gecontroleerde checkout en wheelmap.
+The script refuses existing installation paths and accounts. It creates service accounts, three handover groups, an admin group, Redis keys that are only generated locally, a venv, a tmpfiles rule and four units. It starts nothing. If it is interrupted, check which new paths already exist. Log in again for the group membership to take effect. Run the installation from a trusted checkout and wheel directory that you have checked yourself.
 
-Pas met `sudoedit /etc/agentduo/config.yaml` het goedgekeurde profiel aan. Het enige profiel heet `python`. Standaard draait /usr/bin/python3 -P -m unittest discover. Bestaande testbestanden die onder `protected_tests` vallen, worden na iedere bouwstap uit de basecommit teruggezet. Moet een taak bestaande tests wijzigen, doe dat dan zelf vooraf in de basecommit. Voor pytest installeert de operator vooraf expliciet `sudo apt install python3-pytest` en verandert argv in `["/usr/bin/python3", "-m", "pytest", "-q"]`. Voeg alleen beoordeelde afhankelijkheden toe aan het runtimebeeld onder /usr. Er is geen pip- of netwerkstap tijdens tests. Paden en poort in YAML moeten overeenkomen met units, tmpfiles, Compose en installatiescript.
+Adjust the approved profile with `sudoedit /etc/agentduo/config.yaml`. The only profile is called `python`. By default it runs /usr/bin/python3 -P -m unittest discover. Existing test files that match `protected_tests` are restored from the base commit after every build step. If a task has to change existing tests, make that change yourself in the base commit beforehand. For pytest, the operator explicitly installs `sudo apt install python3-pytest` beforehand and changes argv to `["/usr/bin/python3", "-m", "pytest", "-q"]`. Add only reviewed dependencies to the runtime image under /usr. There is no pip or network step during tests. Paths and port in the YAML must match the units, tmpfiles, Compose and the installation script.
 
-## Aanmelden buiten de bouwsessie
+## Logging in outside the build session
 
-Meld elke provider aan als de bijbehorende Unix-rol. De accountlogin kan een browser op een tweede apparaat vereisen. Voer dit vanuit /tmp uit zodat er geen gebruikersproject wordt geladen. Geef geen sleutel door via argumenten of chat.
+Log in to each provider as the corresponding Unix role. The account login may require a browser on a second device. Run this from /tmp so that no user project is loaded. Do not pass a key through arguments or chat.
 
 ```bash
 cd /tmp
@@ -57,9 +57,9 @@ sudo -u agentduo-reviewer env -i PATH=/usr/bin:/bin HOME="$R" /opt/agentduo/bin/
 sudo -u agentduo-reviewer env -i PATH=/usr/bin:/bin HOME="$R" /opt/agentduo/bin/claude auth status --json
 ```
 
-Als device-login uitstaat gebruik je `codex login` in dezelfde omgeving. Voor API-facturering kun je een lokaal beveiligd sleutelbestand via stdin aanbieden aan `codex login --with-api-key` in dezelfde omgeving. Voor Claude is er `claude auth login --console` of een bestand `$R/api.key` met uitsluitend de sleutel, eigenaar agentduo-reviewer, modus 0600. De wrapper stelt dan uitsluitend bij Claude ANTHROPIC_API_KEY in. Verwijder dat bestand bij terugkeer naar accountlogin. Gebruik geen productiegeheimen. Accountlimieten verschillen van API-facturering. Alleen een geautoriseerde liveproef kan bevestigen dat het betreffende abonnement en beheerdersbeleid dit toestaan.
+If device login is disabled, use `codex login` in the same environment. For API billing you can feed a locally protected key file through stdin to `codex login --with-api-key` in the same environment. For Claude there is `claude auth login --console`, or a file `$R/api.key` containing only the key, owned by agentduo-reviewer, mode 0600. The wrapper then sets ANTHROPIC_API_KEY for Claude only. Delete that file when you go back to account login. Do not use production secrets. Account limits differ from API billing. Only an authorized live test can confirm that the subscription and administrator policy in question allow this.
 
-## Services en controles
+## Services and checks
 
 ```bash
 cd /opt/agentduo
@@ -74,35 +74,35 @@ cd ~/agentduo
 sudo env AGENTDUO_HOST_TEST=1 /opt/agentduo/venv/bin/python -m unittest discover -s tests -p test_host.py -v
 ```
 
-De hosttest voert Python uit als root. Gebruik alleen gecontroleerde testbestanden. Zie [testdetails](docs/verification.md) voor de losse Redis-test. Controleer ook `sudo docker compose -f /opt/agentduo/compose.yaml port redis 6379` en `sudo journalctl -u 'agentduo-*' -n 50`. Schakel autostart pas na de controles in met `sudo systemctl enable agentduo-{control,builder,reviewer,validator}`. De foregroundcommando's zijn `agentduo run coordinator` en `agentduo run builder`, `reviewer` of `validator` binnen de overeenkomstige geharde serviceomgeving. Start voor ontwikkeling buiten die omgeving de mockdemo.
+The host test runs Python as root. Use only test files you have checked. See the [test details](docs/verification.md) for the separate Redis test. Also check `sudo docker compose -f /opt/agentduo/compose.yaml port redis 6379` and `sudo journalctl -u 'agentduo-*' -n 50`. Enable autostart only after these checks, with `sudo systemctl enable agentduo-{control,builder,reviewer,validator}`. The foreground commands are `agentduo run coordinator` and `agentduo run builder`, `reviewer` or `validator` inside the corresponding hardened service environment. For development outside that environment, use the mock demo.
 
-## Registratie en gebruik
+## Registering and using it
 
-Gebruik uitsluitend een vertrouwde Git-repository zonder lokale secrets. Registreer een schoon, expliciet lokaal pad buiten /home. ProtectHome verbergt persoonlijke projecten. Voor een project in de thuismap kun je een eenmalige, alleen voor control toegankelijke kopie maken. De volgende opdracht gebruikt uitsluitend de gecommitteerde HEAD. Controleer eerst dat /srv/agentduo-input nog niet bestaat.
+Use only a trusted Git repository without local secrets. Register a clean, explicit local path outside /home. ProtectHome hides personal projects. For a project in your home directory you can make a one-time copy that only control can access. The following command uses only the committed HEAD. First check that /srv/agentduo-input does not exist yet.
 
 ```bash
-source_repo=/absoluut/pad/naar/repo
+source_repo=/absolute/path/to/repo
 sudo install -d -m700 -o agentduo-control -g agentduo-control /srv/agentduo-input
 git -C "$source_repo" bundle create - HEAD | sudo -u agentduo-control tee /srv/agentduo-input/base.bundle >/dev/null
 sudo -u agentduo-control git clone --no-checkout /srv/agentduo-input/base.bundle /srv/agentduo-input/project
 agentduo repo register /srv/agentduo-input/project
 ```
 
-De basis blijft vast. Geen synchronisatie met latere commits. Geen symlinks, submodules, LFS, .gitattributes, .env, .gitmodules, AGENTS.md, CLAUDE.md of lokale CLI-configuratie in de export. Gebruik de lijst in gitops.py. Beperkingen zijn 4096 entries, diepte 32, 4 MiB per bestand, 32 MiB bron, SHA-1 Git-repository en 256 KiB reviewpatch.
+The base stays fixed. It is not synchronized with later commits. No symlinks, submodules, LFS, .gitattributes, .env, .gitmodules, AGENTS.md, CLAUDE.md or local CLI configuration in the export. See the list in gitops.py. The limits are 4096 entries, depth 32, 4 MiB per file, 32 MiB of source, a SHA-1 Git repository and a 256 KiB review patch.
 
-**Alleen na expliciete toestemming voor een liveproef** mag je een taak indienen. Controleer eerst of het voorbeeld bij de geregistreerde repository past. Pas titel, instructie en criteria lokaal aan. Het indienen kan direct geld kosten.
+Submit a task **only after explicit permission for a live test**. First check that the example fits the registered repository. Adjust the title, instruction and criteria locally. Submitting can cost money immediately.
 
 ```bash
 agentduo submit --file examples/task.yaml
 agentduo list
-id=VUL_TAAK_UUID_IN
+id=YOUR_TASK_UUID
 agentduo status "$id"
 agentduo logs "$id" --follow
 agentduo artifacts "$id"
-agentduo artifacts "$id" --get POGING_UUID/candidate.patch > voorstel.patch
-git -C "$source_repo" apply --check "$PWD/voorstel.patch"
+agentduo artifacts "$id" --get ATTEMPT_UUID/candidate.patch > proposal.patch
+git -C "$source_repo" apply --check "$PWD/proposal.patch"
 ```
 
-Bekijk de patch, validatorrapporten en samenvatting vóór handmatige toepassing. `logs` volgt status en historie. `agentduo cancel "$id"` is herhaalbaar. `agentduo retry "$id"` maakt een nieuwe taak met een verwijzing naar de vorige. Bij onzekere kosten is bovendien `--accept-uncertain` vereist. Zie [beheer en herstel](docs/operations.md) voor vastgelopen pogingen, rollen wisselen, back-up, restore en verwijderen.
+Look at the patch, validator reports and summary before you apply anything by hand. `logs` follows status and history. `agentduo cancel "$id"` can be repeated safely. `agentduo retry "$id"` creates a new task that refers to the previous one. If the costs are uncertain, `--accept-uncertain` is also required. See [operations and recovery](docs/operations.md) for stuck attempts, swapping roles, backup, restore and removal.
 
-De actuele testresultaten staan in [verification.md](docs/verification.md).
+The current test results are in [verification.md](docs/verification.md).

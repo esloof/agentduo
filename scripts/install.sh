@@ -2,21 +2,21 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cat <<'PLAN'
-Nieuwe accounts agentduo-{control,builder,reviewer,validator}, groep agentduo-admin.
-Nieuwe mappen /etc/agentduo /opt/agentduo /var/lib/agentduo en /run/agentduo.
-Installeert lokale wheelhouse, twee opgegeven ARM64-binaries, Redis ACL, tmpfiles en vier units.
-Voert systemd-tmpfiles voor AgentDuo en daemon-reload uit. Start geen services.
+New accounts agentduo-{control,builder,reviewer,validator}, group agentduo-admin.
+New directories /etc/agentduo /opt/agentduo /var/lib/agentduo and /run/agentduo.
+Installs a local wheelhouse, the two given ARM64 binaries, Redis ACL, tmpfiles and four units.
+Runs systemd-tmpfiles for AgentDuo and daemon-reload. Starts no services.
 PLAN
 [[ ${1:-} == --apply ]] || exit 0
 [[ $EUID == 0 && $# == 4 && -f $2 && -f $3 && -d $4 ]]
 codexhost=$(dirname "$(readlink -f "$2")")/codex-code-mode-host
-[[ -f $codexhost ]] || { echo "Ontbreekt naast codex: $codexhost"; exit 1; }
+[[ -f $codexhost ]] || { echo "Missing next to codex: $codexhost"; exit 1; }
 umask 027
 root=/var/lib/agentduo
 etc=/etc/agentduo
 opt=/opt/agentduo
 for path in "$root" "$etc" "$opt" /run/agentduo /etc/tmpfiles.d/agentduo.conf /etc/systemd/system/agentduo-*.service; do
-    if [[ -e $path || -L $path ]]; then echo "Bestaat al: $path"; exit 1; fi
+    if [[ -e $path || -L $path ]]; then echo "Already exists: $path"; exit 1; fi
 done
 for role in control builder reviewer validator admin share-builder share-reviewer share-validator; do
     if getent passwd agentduo-$role || getent group agentduo-$role; then exit 1; fi

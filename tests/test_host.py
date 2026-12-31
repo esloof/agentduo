@@ -19,7 +19,7 @@ from agentduo.schemas import Settings
 
 
 @unittest.skipUnless(shutil.which("redis-server") and importlib.util.find_spec("redis"),
-                     "redis-server en redis-py ontbreken")
+                     "redis-server and redis-py are missing")
 class RedisIntegration(unittest.TestCase):
     def test_streams_and_loss(self):
         import redis
@@ -79,7 +79,7 @@ class RedisIntegration(unittest.TestCase):
 
 
 @unittest.skipUnless(os.getenv("AGENTDUO_DOCKER_TEST")=="1" and importlib.util.find_spec("redis"),
-                     "vereist AGENTDUO_DOCKER_TEST=1, Docker en redis-py")
+                     "requires AGENTDUO_DOCKER_TEST=1, Docker and redis-py")
 class RedisContainer(unittest.TestCase):
     """Shipped redis.conf and the ACL rules of install.sh, in a throwaway container."""
     def test_acl_kill_and_recovery(self):
@@ -158,7 +158,7 @@ class RedisContainer(unittest.TestCase):
             self.assertEqual((t["state"],t["round"]),("ready_for_human",2))
 
 
-@unittest.skipUnless(os.getenv("AGENTDUO_HOST_TEST")=="1","vereist geïnstalleerde accounts en actieve coördinator")
+@unittest.skipUnless(os.getenv("AGENTDUO_HOST_TEST")=="1","requires installed accounts and a running coordinator")
 class Host(unittest.TestCase):
     def test_admin(self):
         self.assertIsInstance(request(Settings(),op="list"),list)

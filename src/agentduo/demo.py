@@ -33,7 +33,7 @@ class Tests(unittest.TestCase):
     return ctl,{r:Worker(cfg,r,bus,True) for r in KINDS}
 
 
-TASK=dict(title="Som",instruction="Implementeer add",acceptance_criteria=["Som klopt","Docstring"],profile="python")
+TASK=dict(title="Sum",instruction="Implement add",acceptance_criteria=["The sum is correct","Docstring"],profile="python")
 
 
 async def demo():

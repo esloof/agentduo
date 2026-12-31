@@ -1,20 +1,20 @@
-# AgentDuo onderhouden
+# Maintaining AgentDuo
 
-Werk onder Python 3.11+ met de projectomgeving. Draai `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v` en `scripts/agentduo demo --mock`. Exporteer na contractwijzigingen de schema’s en voorbeeldconfiguratie met `PYTHONPATH=src .venv/bin/python -m agentduo.schemas`.
+Work with Python 3.11+ and the project environment. Run `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v` and `scripts/agentduo demo --mock`. After contract changes, export the schemas and the example configuration with `PYTHONPATH=src .venv/bin/python -m agentduo.schemas`.
 
-Alleen de coördinator beheert SQLite, Git, overdracht en opvolgstappen. Workers wijzigen nooit autoritatieve Git-metadata of systeemconfiguratie. Alleen de builder wijzigt de toegewezen poging. Reviewer en validator werken met dezelfde commit. Houd modelinhoud gescheiden van uitvoeringsbewijs. Geef de validator geen netwerk of inloggegevens. Verwijder geen pending werk. Schakel bij ontbrekende hardening geen beveiliging uit.
+Only the coordinator manages SQLite, Git, handover and follow-up steps. Workers never change authoritative Git metadata or system configuration. Only the builder changes the attempt assigned to it. The reviewer and validator work on the same commit. Keep model content separate from execution evidence. Give the validator no network or credentials. Do not delete pending work. If hardening is missing, do not switch off security.
 
-Gebruik uitsluitend mocks zonder expliciete toestemming voor een betaalde liveproef. Start geen tweede bouwsessie in dezelfde map. Wijzig geen accounts of diensten zonder toestemming. Claude krijgt zijn instructie via stdin in adapters.py. Dit document wordt niet als autorisatie of lokaal CLI-configuratiebestand in exports meegenomen.
+Use only mocks unless there is explicit permission for a paid live test. Do not start a second build session in the same directory. Do not change accounts or services without permission. Claude receives its instruction through stdin in adapters.py. This document is not included in exports as authorization or as a local CLI configuration file.
 
-## Overdracht, 30 december 2026
+## Handover, 30 December 2026
 
-Claude Code heeft de bouw van Codex afgemaakt en AgentDuo op deze Pi geïnstalleerd: vier systemd-units `agentduo-*` met autostart en de container `agentduo-redis-1`. De eerste liveproef eindigde in ready_for_human. Lees docs/verification.md voor wat wel en niet is getest. De installatie in /opt/agentduo volgt wijzigingen in deze map niet vanzelf.
+Claude Code finished the build that Codex started and installed AgentDuo on this Pi: four `agentduo-*` systemd units with autostart and the container `agentduo-redis-1`. The first live test ended in ready_for_human. Read docs/verification.md for what has and hasn't been tested. The installation in /opt/agentduo does not follow changes in this directory automatically.
 
-Gewijzigd na de oorspronkelijke bouw:
+Changed after the original build:
 
-- RLIMIT_NPROC wordt binnen de nieuwe user-namespace gezet. Ervoor telden alle processen van de gebruiker mee en faalden demo en tests buiten de Codex-sandbox. Draai tests dus ook buiten die sandbox.
-- `protected_tests` worden uit de basecommit teruggezet. Nieuwe tests van de builder tellen niet als onafhankelijk bewijs.
-- `codex-code-mode-host` hoort naast de codex-binary. Zonder dit bestand kan Codex 0.180.0 geen opdrachten uitvoeren.
-- De Codex-parser accepteert items van het type error alleen met severity warning.
+- RLIMIT_NPROC is set inside the new user namespace. Before that, all of the user's processes counted and the demo and tests failed outside the Codex sandbox. So run the tests outside that sandbox too.
+- `protected_tests` are restored from the base commit. New tests from the builder do not count as independent evidence.
+- `codex-code-mode-host` belongs next to the codex binary. Without this file Codex 0.180.0 cannot run any commands.
+- The Codex parser accepts items of type error only with severity warning.
 
-Open punten: een repository loskoppelen kan nog niet, en een liveproef met correctieronde is nog niet gedaan.
+Open items: a repository cannot be unregistered yet, and a live test with a correction round has not been done.

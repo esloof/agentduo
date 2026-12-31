@@ -121,7 +121,7 @@ def doctor(cfg):
         try:
             print(package,version(package))
         except PackageNotFoundError:
-            print(package,"ontbreekt")
+            print(package,"missing")
             ok=False
     for name in ("codex","claude"):
         path=cfg.paths[name]
@@ -130,24 +130,24 @@ def doctor(cfg):
         try:
             print(name,capabilities(path,name))
         except Exception as exc:
-            print(name,"niet beschikbaar",type(exc).__name__)
+            print(name,"not available",type(exc).__name__)
             ok=False
     for cmd in (["git","--version"],["docker","compose","version"],["docker","info","--format","{{.ServerVersion}}"],
                 ["systemctl","--version"],["bwrap","--version"]):
         try:
             print(cmd[0],subprocess.check_output(cmd,stderr=subprocess.DEVNULL,timeout=10).decode().splitlines()[0])
         except Exception:
-            print(cmd,"niet beschikbaar")
+            print(cmd,"not available")
             ok=False
     with tempfile.TemporaryDirectory() as d:
         cmd=Command(argv=["/usr/bin/true"],timeout_seconds=5)
         if subprocess.run(sandbox(Path(d),cfg,cmd),env={},timeout=10).returncode:
-            print("Isolatie geblokkeerd")
+            print("Isolation blocked")
             ok=False
         else:
-            print("Netwerknamespace en bubblewrap OK")
+            print("Network namespace and bubblewrap OK")
     print(os.uname().machine,sys.version.split()[0],Path("/proc/meminfo").read_text().splitlines()[0],
-          "Vrij MiB",shutil.disk_usage(cfg.root if CONFIG.exists() else ".").free//1048576)
+          "Free MiB",shutil.disk_usage(cfg.root if CONFIG.exists() else ".").free//1048576)
     if not ok:
         raise SystemExit(1)
 
@@ -156,12 +156,12 @@ async def service(cfg,role):
     try:
         from redis.exceptions import RedisError
     except ImportError:
-        raise SystemExit("redis-py ontbreekt") from None
+        raise SystemExit("redis-py is missing") from None
     account="control" if role=="coordinator" else role
     if (pwd.getpwuid(os.getuid()).pw_name!="agentduo-"+account or
         "NoNewPrivs:\t1" not in Path("/proc/self/status").read_text() or
         not os.statvfs("/usr").f_flag & os.ST_RDONLY or os.access("/var/run/docker.sock",os.W_OK)):
-        raise SystemExit("Serviceaccount of hardening ontbreekt")
+        raise SystemExit("Service account or hardening is missing")
     if role=="builder":
         os.umask(0o007)
     bus=Streams(cfg,role)
